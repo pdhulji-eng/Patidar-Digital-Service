@@ -100,11 +100,13 @@ export function WebsiteShowcaseScreen({
           <div className="lg:col-span-8 space-y-4">
             <div className="flex items-center gap-3">
               <BrandLogo size={52} className="shrink-0" />
-              <div>
+              <div className="min-w-0">
                 <p className="font-display text-lg sm:text-xl font-bold text-white">
                   Patidar Digital Solutions
                 </p>
-                <p className="text-xs text-[#FBBF24]">{t.hero.kicker}</p>
+                <p className="text-xs font-mono text-[#FBBF24] truncate">
+                  www.patidardigitalsolution.com · {t.hero.kicker}
+                </p>
               </div>
             </div>
 
@@ -317,6 +319,19 @@ export function WebsiteShowcaseScreen({
             </form>
           )}
         </div>
+      </div>
+
+      {/* Official Website Footer Bar */}
+      <div className="rounded-2xl bg-white border border-slate-200 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
+        <span className="font-semibold text-[#0B1B36]">
+          Patidar Digital Solutions ·{' '}
+          <span className="font-mono text-[#EA580C]">www.patidardigitalsolution.com</span>
+        </span>
+        <span>
+          {lang === 'hi'
+            ? 'ग्रामीण विशेष ऑफर ₹1,999/- से शुरू'
+            : 'Rural Special Offer starting at ₹1,999/-'}
+        </span>
       </div>
     </div>
   );

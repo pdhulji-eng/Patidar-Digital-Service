@@ -222,7 +222,7 @@ export default function App() {
           <BrandLogo size={42} className="shrink-0" />
           <div className="min-w-0">
             <p className="font-display text-sm font-bold truncate">Patidar Digital</p>
-            <p className="text-[11px] text-[#FBBF24] truncate">App &amp; Website Suite</p>
+            <p className="text-[11px] text-[#FBBF24] truncate">www.patidardigitalsolution.com</p>
           </div>
         </div>
 

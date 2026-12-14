@@ -51,7 +51,7 @@ export function MobileAppReceipts({
     makerStyle === 'banner' ? '🙏 हार्दिक आभार / Gratitude' : '🧾 डिजिटल रसीद / Digital Receipt'
   }\nReceipt No: ${bannerReceiptNo}\nName: ${bannerDonor} (${bannerVillage})\nAmount: ₹${Number(
     bannerAmount || 0
-  ).toLocaleString('en-IN')}\nPurpose: ${bannerPurpose}\n\n${bannerNote}\n— Patidar Digital Solutions`;
+  ).toLocaleString('en-IN')}\nPurpose: ${bannerPurpose}\n\n${bannerNote}\n— www.patidardigitalsolution.com`;
 
   const handleCopyWhatsApp = async () => {
     try {
