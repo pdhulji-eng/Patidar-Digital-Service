@@ -1,0 +1,6 @@
+{
+  "name": "Patidar Digital Solutions",
+  "description": "Custom Mobile App & Digital Solutions for Mitra Mandal, Mandir Committees, Samaj Sangathan, and Local Businesses — featuring WhatsApp Receipts, Aabhar Banner Maker, Admin PIN Security, and Monthly PDF Reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
