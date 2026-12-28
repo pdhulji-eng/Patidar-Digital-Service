@@ -5,6 +5,19 @@ export const BRAND_ASSETS = {
   poster: '/assets/aistudio/image_8e06cdfc_31ec64df.jpg',
 };
 
+export const BUSINESS_OWNER = {
+  businessName: 'Patidar Digital Solutions',
+  businessNameHi: 'पाटीदार डिजिटल सॉल्यूशंस',
+  ownerName: 'Dhulji Patidar',
+  ownerNameHi: 'धूलजी पाटीदार',
+  address: 'Mukam Nayagoav, Aspur Tehsil, Dungarpur, Rajasthan 314038',
+  addressHi: 'मुकाम नयागांव, आसपुर तहसील, डूंगरपुर, राजस्थान 314038',
+  phone: '7874649668',
+  phoneDisplay: '+91 78746 49668',
+  whatsappNumber: '917874649668',
+  website: 'www.patidardigitalsolution.com',
+};
+
 export const SECTOR_TEMPLATES: Record<SectorId, SectorDemoTemplate> = {
   mandal: {
     id: 'mandal',
@@ -17,7 +30,6 @@ export const SECTOR_TEMPLATES: Record<SectorId, SectorDemoTemplate> = {
     goalAmount: 100000,
     goalLabel: 'Annual Utsav & Samaj Kalyan Fund',
     goalLabelHi: 'वार्षिक उत्सव एवं समाज कल्याण कोष',
-    adminPin: '1234',
     members: [
       {
         id: 'm1',
@@ -170,7 +182,6 @@ export const SECTOR_TEMPLATES: Record<SectorId, SectorDemoTemplate> = {
     goalAmount: 500000,
     goalLabel: 'Shikhar Kalash & Sabhamandap Nirman',
     goalLabelHi: 'शिखर कलश एवं सभामंडप निर्माण कोष',
-    adminPin: '1234',
     members: [
       {
         id: 'mr1',
@@ -277,7 +288,6 @@ export const SECTOR_TEMPLATES: Record<SectorId, SectorDemoTemplate> = {
     goalAmount: 250000,
     goalLabel: 'Shiksha Chhatravritti & Samuhik Vivah',
     goalLabelHi: 'शिक्षा छात्रवृत्ति एवं सामूहिक विवाह कोष',
-    adminPin: '1234',
     members: [
       {
         id: 'sm1',
@@ -384,7 +394,6 @@ export const SECTOR_TEMPLATES: Record<SectorId, SectorDemoTemplate> = {
     goalAmount: 150000,
     goalLabel: 'Monthly Digital Billing & Udhar Collection',
     goalLabelHi: 'मासिक डिजिटल बिलिंग एवं उधार वसूली लक्ष्य',
-    adminPin: '1234',
     members: [
       {
         id: 'vp1',
@@ -625,7 +634,7 @@ export const COPY = {
     demo: {
       title: 'Interactive Live App Workspace',
       subtitle:
-        'Switch between organization types below to test the real app experience — unlock Admin PIN (1234), add entries, generate a downloadable Aabhar banner, and print a monthly PDF statement.',
+        'Switch between organization types below to explore the app — view transparent accounts, generate downloadable Aabhar banners, and print monthly PDF statements.',
     },
     pricing: {
       title: 'Transparent packages starting at ₹1,999',
@@ -693,7 +702,7 @@ export const COPY = {
     demo: {
       title: 'लाइव ऐप डेमो वर्कस्पेस — अभी चलाकर देखें',
       subtitle:
-        'नीचे अपनी संस्था का प्रकार चुनें और सभी फीचर्स टेस्ट करें: एडमिन पिन (1234) से एंट्री जोड़ें, आभार बैनर डाउनलोड करें, और मासिक PDF रिपोर्ट देखें।',
+        'नीचे अपनी संस्था का प्रकार चुनें और सभी फीचर्स देखें: पारदर्शी हिसाब, आभार बैनर डाउनलोड और मासिक PDF रिपोर्ट।',
     },
     pricing: {
       title: 'ग्रामीण विशेष ऑफर — केवल ₹1,999/- से शुरू',

@@ -7,7 +7,8 @@ interface MembersScreenProps {
   lang: Language;
   activeSector: SectorId;
   members: MemberRecord[];
-  onOpenAddMember: () => void;
+  isAdminAuthenticated: boolean;
+  onOpenAdminPanel?: () => void;
 }
 
 function formatRupees(amount: number): string {
@@ -18,7 +19,8 @@ export function MembersScreen({
   lang,
   activeSector,
   members,
-  onOpenAddMember,
+  isAdminAuthenticated,
+  onOpenAdminPanel,
 }: MembersScreenProps) {
   const [search, setSearch] = useState('');
   const template = SECTOR_TEMPLATES[activeSector];
@@ -47,14 +49,16 @@ export function MembersScreen({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenAddMember}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] rounded-xl min-h-[44px] cursor-pointer"
-        >
-          <UserPlus className="w-4 h-4" />
-          <span>{lang === 'hi' ? 'नया सदस्य जोड़ें' : 'Add Member'}</span>
-        </button>
+        {isAdminAuthenticated && onOpenAdminPanel && (
+          <button
+            type="button"
+            onClick={onOpenAdminPanel}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#EA580C] hover:bg-[#C2410C] rounded-xl min-h-[44px] cursor-pointer"
+          >
+            <UserPlus className="w-4 h-4" />
+            <span>{lang === 'hi' ? 'एडमिन सदस्य प्रबंधन' : 'Manage in Admin'}</span>
+          </button>
+        )}
       </div>
 
       <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
@@ -86,7 +90,8 @@ export function MembersScreen({
                     {lang === 'hi' ? member.nameHi : member.name}
                   </p>
                   <p className="text-xs text-slate-500 truncate">
-                    {lang === 'hi' ? member.roleHi : member.role} · {member.village} · {member.phone}
+                    {lang === 'hi' ? member.roleHi : member.role} · {member.village} ·{' '}
+                    {member.phone}
                   </p>
                 </div>
               </div>

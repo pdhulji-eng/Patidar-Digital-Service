@@ -47,7 +47,6 @@ export interface SectorDemoTemplate {
   goalAmount: number;
   goalLabel: string;
   goalLabelHi: string;
-  adminPin: string;
   members: MemberRecord[];
   transactions: TransactionRecord[];
   monthlySeries: MonthlySummary[];
