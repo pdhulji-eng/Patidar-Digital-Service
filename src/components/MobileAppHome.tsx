@@ -50,7 +50,12 @@ export function MobileAppHome({
     .filter((t) => t.type === 'expense')
     .reduce((sum, t) => sum + t.amount, 0);
   const netBalance = totalIncome - totalExpense;
-  const progressPct = Math.min(100, Math.round((totalIncome / template.goalAmount) * 100));
+  const progressPct =
+    template.goalAmount > 0
+      ? Math.min(100, Math.round((totalIncome / template.goalAmount) * 100))
+      : totalIncome > 0
+        ? 100
+        : 0;
 
   const radius = 26;
   const circumference = 2 * Math.PI * radius;
@@ -65,7 +70,8 @@ export function MobileAppHome({
       <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
         <div>
           <p className="text-xs font-semibold text-[#EA580C]">
-            {lang === 'hi' ? template.labelHi : template.label} · {orgLocation}
+            {lang === 'hi' ? template.labelHi : template.label}
+            {orgLocation ? ` · ${orgLocation}` : ''}
           </p>
           <h1 className="mt-0.5 font-display text-xl sm:text-2xl font-bold text-[#0B1B36] truncate">
             {orgName}
@@ -105,11 +111,13 @@ export function MobileAppHome({
             <p className="mt-1 font-mono text-lg sm:text-2xl font-bold text-[#15803D] tabular-nums truncate">
               {formatRupees(totalIncome)}
             </p>
-            <p className="mt-0.5 text-[11px] text-slate-500 truncate">
-              {lang === 'hi'
-                ? `लक्ष्य ${formatRupees(template.goalAmount)}`
-                : `Goal ${formatRupees(template.goalAmount)}`}
-            </p>
+            {template.goalAmount > 0 && (
+              <p className="mt-0.5 text-[11px] text-slate-500 truncate">
+                {lang === 'hi'
+                  ? `लक्ष्य ${formatRupees(template.goalAmount)}`
+                  : `Goal ${formatRupees(template.goalAmount)}`}
+              </p>
+            )}
           </div>
           <svg width="62" height="62" viewBox="0 0 64 64" className="shrink-0 -rotate-90">
             <circle cx="32" cy="32" r={radius} fill="none" stroke="#E2E8F0" strokeWidth="6" />
@@ -240,50 +248,58 @@ export function MobileAppHome({
         </div>
 
         <div className="divide-y divide-slate-100">
-          {transactions.slice(0, 5).map((tx) => (
-            <button
-              key={tx.id}
-              type="button"
-              onClick={() => onOpenReceiptForTx(tx)}
-              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors text-left min-h-[64px] cursor-pointer"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-                    tx.type === 'income'
-                      ? 'bg-emerald-50 text-[#15803D]'
-                      : 'bg-amber-50 text-[#B45309]'
-                  }`}
-                >
-                  {tx.type === 'income' ? (
-                    <ArrowDownLeft className="w-5 h-5" />
-                  ) : (
-                    <ArrowUpRight className="w-5 h-5" />
-                  )}
+          {transactions.length === 0 ? (
+            <div className="px-4 py-8 text-center">
+              <p className="text-sm font-medium text-slate-500">
+                {lang === 'hi' ? 'अभी कोई लेन-देन दर्ज नहीं है।' : 'No transactions recorded yet.'}
+              </p>
+            </div>
+          ) : (
+            transactions.slice(0, 5).map((tx) => (
+              <button
+                key={tx.id}
+                type="button"
+                onClick={() => onOpenReceiptForTx(tx)}
+                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors text-left min-h-[64px] cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div
+                    className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
+                      tx.type === 'income'
+                        ? 'bg-emerald-50 text-[#15803D]'
+                        : 'bg-amber-50 text-[#B45309]'
+                    }`}
+                  >
+                    {tx.type === 'income' ? (
+                      <ArrowDownLeft className="w-5 h-5" />
+                    ) : (
+                      <ArrowUpRight className="w-5 h-5" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#0B1B36] truncate">
+                      {lang === 'hi' ? tx.partyNameHi : tx.partyName}
+                    </p>
+                    <p className="text-xs text-slate-500 truncate">
+                      {tx.receiptNo} · {lang === 'hi' ? tx.purposeHi : tx.purpose}
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#0B1B36] truncate">
-                    {lang === 'hi' ? tx.partyNameHi : tx.partyName}
-                  </p>
-                  <p className="text-xs text-slate-500 truncate">
-                    {tx.receiptNo} · {lang === 'hi' ? tx.purposeHi : tx.purpose}
-                  </p>
-                </div>
-              </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <span
-                  className={`font-mono text-sm font-bold tabular-nums ${
-                    tx.type === 'income' ? 'text-[#15803D]' : 'text-[#B45309]'
-                  }`}
-                >
-                  {tx.type === 'income' ? '+' : '-'}
-                  {formatRupees(tx.amount)}
-                </span>
-                <ChevronRight className="w-4 h-4 text-slate-400" />
-              </div>
-            </button>
-          ))}
+                <div className="flex items-center gap-2 shrink-0">
+                  <span
+                    className={`font-mono text-sm font-bold tabular-nums ${
+                      tx.type === 'income' ? 'text-[#15803D]' : 'text-[#B45309]'
+                    }`}
+                  >
+                    {tx.type === 'income' ? '+' : '-'}
+                    {formatRupees(tx.amount)}
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-slate-400" />
+                </div>
+              </button>
+            ))
+          )}
         </div>
       </div>
 

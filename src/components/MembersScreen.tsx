@@ -76,30 +76,42 @@ export function MembersScreen({
         </div>
 
         <div className="divide-y divide-slate-100">
-          {filteredMembers.map((member) => (
-            <div
-              key={member.id}
-              className="py-3.5 flex items-center justify-between gap-3 min-h-[64px]"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full bg-[#0B1B36] text-[#FBBF24] text-xs font-bold flex items-center justify-center shrink-0">
-                  {member.name.slice(0, 2).toUpperCase()}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#0B1B36] truncate">
-                    {lang === 'hi' ? member.nameHi : member.name}
-                  </p>
-                  <p className="text-xs text-slate-500 truncate">
-                    {lang === 'hi' ? member.roleHi : member.role} · {member.village} ·{' '}
-                    {member.phone}
-                  </p>
-                </div>
-              </div>
-              <span className="font-mono text-sm font-bold text-[#15803D] tabular-nums shrink-0">
-                {formatRupees(member.totalContribution)}
-              </span>
+          {filteredMembers.length === 0 ? (
+            <div className="py-10 text-center text-sm text-slate-500">
+              {search.trim()
+                ? lang === 'hi'
+                  ? 'खोज से कोई सदस्य नहीं मिला।'
+                  : 'No members match your search.'
+                : lang === 'hi'
+                  ? 'अभी कोई सदस्य दर्ज नहीं है।'
+                  : 'No members added yet.'}
             </div>
-          ))}
+          ) : (
+            filteredMembers.map((member) => (
+              <div
+                key={member.id}
+                className="py-3.5 flex items-center justify-between gap-3 min-h-[64px]"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-full bg-[#0B1B36] text-[#FBBF24] text-xs font-bold flex items-center justify-center shrink-0">
+                    {member.name.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#0B1B36] truncate">
+                      {lang === 'hi' ? member.nameHi : member.name}
+                    </p>
+                    <p className="text-xs text-slate-500 truncate">
+                      {lang === 'hi' ? member.roleHi : member.role} · {member.village} ·{' '}
+                      {member.phone}
+                    </p>
+                  </div>
+                </div>
+                <span className="font-mono text-sm font-bold text-[#15803D] tabular-nums shrink-0">
+                  {formatRupees(member.totalContribution)}
+                </span>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </div>

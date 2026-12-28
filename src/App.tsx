@@ -23,7 +23,8 @@ import {
   TransactionRecord,
 } from './types/app';
 
-const STORAGE_PREFIX = 'pds_demo_v1_';
+const STORAGE_PREFIX = 'pds_data_v2_';
+const LEGACY_STORAGE_PREFIX = 'pds_demo_v1_';
 
 export default function App() {
   const [lang, setLang] = useState<Language>('hi');
@@ -39,17 +40,26 @@ export default function App() {
   });
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
 
-  const template = SECTOR_TEMPLATES[activeSector];
-  const [members, setMembers] = useState<MemberRecord[]>(template.members);
-  const [transactions, setTransactions] = useState<TransactionRecord[]>(template.transactions);
+  const [members, setMembers] = useState<MemberRecord[]>([]);
+  const [transactions, setTransactions] = useState<TransactionRecord[]>([]);
 
-  // Receipt & Aabhar Banner Maker shared state
+  // Receipt & Aabhar Banner Maker shared state (empty by default)
   const [bannerDonor, setBannerDonor] = useState('');
   const [bannerVillage, setBannerVillage] = useState('');
   const [bannerAmount, setBannerAmount] = useState('');
   const [bannerPurpose, setBannerPurpose] = useState('');
   const [bannerReceiptNo, setBannerReceiptNo] = useState('');
   const [bannerNote, setBannerNote] = useState('');
+
+  useEffect(() => {
+    try {
+      (['mandal', 'mandir', 'samaj', 'vyapar'] as SectorId[]).forEach((s) => {
+        localStorage.removeItem(`${LEGACY_STORAGE_PREFIX}${s}`);
+      });
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -62,7 +72,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const tpl = SECTOR_TEMPLATES[activeSector];
     try {
       const saved = localStorage.getItem(`${STORAGE_PREFIX}${activeSector}`);
       if (saved) {
@@ -70,29 +79,17 @@ export default function App() {
           members: MemberRecord[];
           transactions: TransactionRecord[];
         };
-        setMembers(parsed.members);
-        setTransactions(parsed.transactions);
+        setMembers(Array.isArray(parsed.members) ? parsed.members : []);
+        setTransactions(Array.isArray(parsed.transactions) ? parsed.transactions : []);
       } else {
-        setMembers(tpl.members);
-        setTransactions(tpl.transactions);
+        setMembers([]);
+        setTransactions([]);
       }
     } catch {
-      setMembers(tpl.members);
-      setTransactions(tpl.transactions);
+      setMembers([]);
+      setTransactions([]);
     }
-
-    const firstIncome = tpl.transactions.find((t) => t.type === 'income') ?? tpl.transactions[0];
-    setBannerDonor(lang === 'hi' ? firstIncome.partyNameHi : firstIncome.partyName);
-    setBannerVillage(tpl.members[0]?.village || 'Malwa');
-    setBannerAmount(String(firstIncome.amount));
-    setBannerPurpose(lang === 'hi' ? firstIncome.purposeHi : firstIncome.purpose);
-    setBannerReceiptNo(firstIncome.receiptNo);
-    setBannerNote(
-      lang === 'hi'
-        ? 'संस्था के विकास व सेवा कार्य में आपके अमूल्य सहयोग के लिए हार्दिक आभार!'
-        : 'Heartfelt gratitude for your valuable contribution and support!'
-    );
-  }, [activeSector, lang]);
+  }, [activeSector]);
 
   const persist = (nextMembers: MemberRecord[], nextTransactions: TransactionRecord[]) => {
     try {

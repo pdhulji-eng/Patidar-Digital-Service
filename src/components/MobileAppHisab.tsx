@@ -33,9 +33,21 @@ export function MobileAppHisab({
     return transactions.filter((t) => t.type === filter);
   }, [transactions, filter]);
 
+  const monthlySeries = useMemo(() => {
+    const map = new Map<string, { month: string; income: number; expense: number }>();
+    transactions.forEach((tx) => {
+      const key = tx.month || tx.date.slice(0, 7);
+      const existing = map.get(key) ?? { month: key, income: 0, expense: 0 };
+      if (tx.type === 'income') existing.income += tx.amount;
+      else existing.expense += tx.amount;
+      map.set(key, existing);
+    });
+    return Array.from(map.values());
+  }, [transactions]);
+
   const maxChartValue = useMemo(() => {
-    return Math.max(...template.monthlySeries.map((s) => Math.max(s.income, s.expense)), 1);
-  }, [template.monthlySeries]);
+    return Math.max(...monthlySeries.map((s) => Math.max(s.income, s.expense)), 1);
+  }, [monthlySeries]);
 
   const handleExportCsv = () => {
     const header = ['Receipt No', 'Date', 'Party Name', 'Purpose', 'Type', 'Mode', 'Amount (INR)'];
@@ -84,7 +96,8 @@ export function MobileAppHisab({
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0B1B36] bg-slate-100 hover:bg-slate-200 rounded-xl min-h-[40px] cursor-pointer"
+            disabled={transactions.length === 0}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0B1B36] bg-slate-100 hover:bg-slate-200 disabled:opacity-50 rounded-xl min-h-[40px] cursor-pointer disabled:cursor-not-allowed"
           >
             <Download className="w-4 h-4" />
             <span>CSV</span>
@@ -106,7 +119,7 @@ export function MobileAppHisab({
           <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 no-print">
             <div className="flex items-center justify-between gap-2">
               <h2 className="font-display text-sm font-bold text-[#0B1B36]">
-                {lang === 'hi' ? '6-माह आवक-जावक चार्ट' : '6-Month Income vs Expense'}
+                {lang === 'hi' ? 'मासिक आवक-जावक चार्ट' : 'Monthly Income vs Expense'}
               </h2>
               <div className="flex items-center gap-3 text-[11px] text-slate-600">
                 <span className="inline-flex items-center gap-1">
@@ -120,66 +133,76 @@ export function MobileAppHisab({
               </div>
             </div>
 
-            <div className="mt-5 h-44 flex items-end justify-between gap-2 border-b border-slate-200">
-              {template.monthlySeries.map((item) => {
-                const incPct = Math.round((item.income / maxChartValue) * 100);
-                const expPct = Math.round((item.expense / maxChartValue) * 100);
-                return (
-                  <div
-                    key={item.month}
-                    className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"
-                  >
-                    <div className="w-full flex items-end justify-center gap-1 h-32">
-                      <div
-                        className="w-3 bg-[#0B1B36] rounded-t"
-                        style={{ height: `${Math.max(8, incPct)}%` }}
-                      />
-                      <div
-                        className="w-3 bg-[#EA580C] rounded-t"
-                        style={{ height: `${Math.max(6, expPct)}%` }}
-                      />
+            {monthlySeries.length === 0 ? (
+              <div className="mt-5 h-36 flex items-center justify-center text-xs text-slate-500 border border-dashed border-slate-200 rounded-xl">
+                {lang === 'hi' ? 'चार्ट देखने के लिए एंट्री जोड़ें।' : 'Add entries to see the chart.'}
+              </div>
+            ) : (
+              <div className="mt-5 h-44 flex items-end justify-between gap-2 border-b border-slate-200">
+                {monthlySeries.map((item) => {
+                  const incPct = Math.round((item.income / maxChartValue) * 100);
+                  const expPct = Math.round((item.expense / maxChartValue) * 100);
+                  return (
+                    <div
+                      key={item.month}
+                      className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"
+                    >
+                      <div className="w-full flex items-end justify-center gap-1 h-32">
+                        <div
+                          className="w-3 bg-[#0B1B36] rounded-t"
+                          style={{ height: `${item.income > 0 ? Math.max(8, incPct) : 0}%` }}
+                        />
+                        <div
+                          className="w-3 bg-[#EA580C] rounded-t"
+                          style={{ height: `${item.expense > 0 ? Math.max(6, expPct) : 0}%` }}
+                        />
+                      </div>
+                      <span className="text-[11px] font-medium text-slate-600 pb-1.5">
+                        {item.month}
+                      </span>
                     </div>
-                    <span className="text-[11px] font-medium text-slate-600 pb-1.5">
-                      {lang === 'hi' ? item.monthHi : item.month}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 overflow-x-auto">
             <h2 className="font-display text-sm font-bold text-[#0B1B36] mb-3">
               {lang === 'hi' ? 'मासिक सारांश तालिका' : 'Monthly Summary'}
             </h2>
-            <table className="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs text-slate-500">
-                  <th className="py-2 pr-2">{lang === 'hi' ? 'माह' : 'Month'}</th>
-                  <th className="py-2 px-2 text-right">{lang === 'hi' ? 'आवक' : 'Income'}</th>
-                  <th className="py-2 px-2 text-right">{lang === 'hi' ? 'खर्च' : 'Expense'}</th>
-                  <th className="py-2 pl-2 text-right">{lang === 'hi' ? 'बचत' : 'Net'}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {template.monthlySeries.map((row) => (
-                  <tr key={row.month}>
-                    <td className="py-2 pr-2 font-semibold text-[#0B1B36]">
-                      {lang === 'hi' ? row.monthHi : row.month}
-                    </td>
-                    <td className="py-2 px-2 text-right font-mono text-[#15803D] tabular-nums">
-                      {formatRupees(row.income)}
-                    </td>
-                    <td className="py-2 px-2 text-right font-mono text-[#B45309] tabular-nums">
-                      {formatRupees(row.expense)}
-                    </td>
-                    <td className="py-2 pl-2 text-right font-mono font-bold text-[#0B1B36] tabular-nums">
-                      {formatRupees(row.income - row.expense)}
-                    </td>
+            {monthlySeries.length === 0 ? (
+              <p className="text-xs text-slate-500 py-4">
+                {lang === 'hi' ? 'कोई मासिक रिकॉर्ड उपलब्ध नहीं है।' : 'No monthly summary yet.'}
+              </p>
+            ) : (
+              <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs text-slate-500">
+                    <th className="py-2 pr-2">{lang === 'hi' ? 'माह' : 'Month'}</th>
+                    <th className="py-2 px-2 text-right">{lang === 'hi' ? 'आवक' : 'Income'}</th>
+                    <th className="py-2 px-2 text-right">{lang === 'hi' ? 'खर्च' : 'Expense'}</th>
+                    <th className="py-2 pl-2 text-right">{lang === 'hi' ? 'बचत' : 'Net'}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {monthlySeries.map((row) => (
+                    <tr key={row.month}>
+                      <td className="py-2 pr-2 font-semibold text-[#0B1B36]">{row.month}</td>
+                      <td className="py-2 px-2 text-right font-mono text-[#15803D] tabular-nums">
+                        {formatRupees(row.income)}
+                      </td>
+                      <td className="py-2 px-2 text-right font-mono text-[#B45309] tabular-nums">
+                        {formatRupees(row.expense)}
+                      </td>
+                      <td className="py-2 pl-2 text-right font-mono font-bold text-[#0B1B36] tabular-nums">
+                        {formatRupees(row.income - row.expense)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         </div>
 
@@ -216,43 +239,49 @@ export function MobileAppHisab({
           </div>
 
           <div className="divide-y divide-slate-100">
-            {filtered.map((tx) => (
-              <div
-                key={tx.id}
-                className="py-3.5 flex items-center justify-between gap-3 min-h-[60px]"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#0B1B36] truncate">
-                    {lang === 'hi' ? tx.partyNameHi : tx.partyName}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {tx.receiptNo} · {tx.date} · {tx.mode} ·{' '}
-                    {lang === 'hi' ? tx.purposeHi : tx.purpose}
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2.5 shrink-0">
-                  <span
-                    className={`font-mono text-sm font-bold tabular-nums ${
-                      tx.type === 'income' ? 'text-[#15803D]' : 'text-[#B45309]'
-                    }`}
-                  >
-                    {tx.type === 'income' ? '+' : '-'}
-                    {formatRupees(tx.amount)}
-                  </span>
-
-                  {tx.type === 'income' && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenReceiptForTx(tx)}
-                      className="px-2.5 py-1.5 text-xs font-semibold text-[#0B1B36] bg-slate-100 hover:bg-amber-100 rounded-lg cursor-pointer min-h-[36px] no-print"
-                    >
-                      {lang === 'hi' ? 'रसीद' : 'Receipt'}
-                    </button>
-                  )}
-                </div>
+            {filtered.length === 0 ? (
+              <div className="py-10 text-center text-sm text-slate-500">
+                {lang === 'hi' ? 'अभी कोई एंट्री दर्ज नहीं है।' : 'No entries recorded yet.'}
               </div>
-            ))}
+            ) : (
+              filtered.map((tx) => (
+                <div
+                  key={tx.id}
+                  className="py-3.5 flex items-center justify-between gap-3 min-h-[60px]"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#0B1B36] truncate">
+                      {lang === 'hi' ? tx.partyNameHi : tx.partyName}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {tx.receiptNo} · {tx.date} · {tx.mode} ·{' '}
+                      {lang === 'hi' ? tx.purposeHi : tx.purpose}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 shrink-0">
+                    <span
+                      className={`font-mono text-sm font-bold tabular-nums ${
+                        tx.type === 'income' ? 'text-[#15803D]' : 'text-[#B45309]'
+                      }`}
+                    >
+                      {tx.type === 'income' ? '+' : '-'}
+                      {formatRupees(tx.amount)}
+                    </span>
+
+                    {tx.type === 'income' && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenReceiptForTx(tx)}
+                        className="px-2.5 py-1.5 text-xs font-semibold text-[#0B1B36] bg-slate-100 hover:bg-amber-100 rounded-lg cursor-pointer min-h-[36px] no-print"
+                      >
+                        {lang === 'hi' ? 'रसीद' : 'Receipt'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>

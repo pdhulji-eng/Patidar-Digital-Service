@@ -94,12 +94,10 @@ export function AdminPortal({
   const [qCustomerName, setQCustomerName] = useState('');
   const [qOrgName, setQOrgName] = useState('');
   const [qPhone, setQPhone] = useState('');
-  const [qPackage, setQPackage] = useState('Gramin Vishesh Offer (Mobile App)');
-  const [qRate, setQRate] = useState('1999');
-  const [qDeliveryTime, setQDeliveryTime] = useState('3–5 Days');
-  const [qNotes, setQNotes] = useState(
-    'Custom App Logo & Name, WhatsApp Receipt, Aabhar Banner Maker, Monthly PDF Report & Admin Security'
-  );
+  const [qPackage, setQPackage] = useState('');
+  const [qRate, setQRate] = useState('');
+  const [qDeliveryTime, setQDeliveryTime] = useState('');
+  const [qNotes, setQNotes] = useState('');
   const [copiedQuote, setCopiedQuote] = useState(false);
 
   // Ledger Add/Edit State
@@ -172,12 +170,10 @@ export function AdminPortal({
     setQCustomerName(inq.contactName);
     setQOrgName(inq.orgName);
     setQPhone(inq.phone);
-    setQPackage(plan ? plan.name : 'Custom Mobile App');
-    setQRate(plan ? plan.price.replace(/[^\d]/g, '') : '1999');
-    setQDeliveryTime('3–5 Days');
-    if (inq.notes) {
-      setQNotes(inq.notes);
-    }
+    setQPackage(plan ? plan.name : '');
+    setQRate(plan ? plan.price.replace(/[^\d]/g, '') : '');
+    setQDeliveryTime('');
+    setQNotes(inq.notes || '');
   };
 
   const handleDeleteInquiry = (id: string) => {
@@ -191,17 +187,23 @@ export function AdminPortal({
   };
 
   const buildQuotationMessage = () => {
+    const detailLines = [
+      `• Package: ${qPackage.trim() || '—'}`,
+      `• Rate / Price: ₹${Number(qRate || 0).toLocaleString('en-IN')}/-`,
+      `• Delivery Time: ${qDeliveryTime.trim() || '—'}`,
+      qNotes.trim() ? `• Included Features: ${qNotes.trim()}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
     return `*Quotation — ${BUSINESS_OWNER.businessName}*
 Website: ${BUSINESS_OWNER.website}
 
-Namaste ${qCustomerName || 'Sir/Madam'},
-Thank you for contacting *${BUSINESS_OWNER.businessName}* for *${qOrgName || 'your organization/business'}*.
+Namaste ${qCustomerName.trim() || 'Sir/Madam'},
+Thank you for contacting *${BUSINESS_OWNER.businessName}* for *${qOrgName.trim() || 'your organization/business'}*.
 
 *Quotation Details:*
-• Package: ${qPackage}
-• Rate / Price: ₹${Number(qRate || 0).toLocaleString('en-IN')}/-
-• Delivery Time: ${qDeliveryTime}
-• Included Features: ${qNotes}
+${detailLines}
 
 For confirmation or live walkthrough, please reply or call:
 *${BUSINESS_OWNER.ownerName}*
@@ -247,11 +249,14 @@ For confirmation or live walkthrough, please reply or call:
       setEditingTxId(null);
     } else {
       const prefix = activeSector.slice(0, 3).toUpperCase();
+      const now = new Date();
+      const dateStr = now.toISOString().slice(0, 10);
+      const monthStr = now.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
       onAddTransaction({
         id: `tx_${Date.now()}`,
-        receiptNo: `${prefix}-2026-${110 + transactions.length + 1}`,
-        date: '2026-12-14',
-        month: 'Dec 2026',
+        receiptNo: `${prefix}-${now.getFullYear()}-${String(transactions.length + 1).padStart(3, '0')}`,
+        date: dateStr,
+        month: monthStr,
         partyName: txParty.trim(),
         partyNameHi: txParty.trim(),
         purpose: txPurpose.trim(),
@@ -578,7 +583,7 @@ For confirmation or live walkthrough, please reply or call:
                   type="text"
                   value={qCustomerName}
                   onChange={(e) => setQCustomerName(e.target.value)}
-                  placeholder="Ramesh Patidar"
+                  placeholder={lang === 'hi' ? 'ग्राहक का नाम दर्ज करें' : 'Enter customer name'}
                   className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"
                 />
               </div>
@@ -590,7 +595,7 @@ For confirmation or live walkthrough, please reply or call:
                   type="tel"
                   value={qPhone}
                   onChange={(e) => setQPhone(e.target.value)}
-                  placeholder="98260 00000"
+                  placeholder={lang === 'hi' ? '10 अंकों का नंबर' : '10-digit mobile number'}
                   className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-xl"
                 />
               </div>
@@ -602,7 +607,7 @@ For confirmation or live walkthrough, please reply or call:
                   type="text"
                   value={qOrgName}
                   onChange={(e) => setQOrgName(e.target.value)}
-                  placeholder="Shree Ram Mandal"
+                  placeholder={lang === 'hi' ? 'संस्था या दुकान का नाम' : 'Organization or shop name'}
                   className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"
                 />
               </div>
@@ -614,6 +619,7 @@ For confirmation or live walkthrough, please reply or call:
                   type="text"
                   value={qPackage}
                   onChange={(e) => setQPackage(e.target.value)}
+                  placeholder={lang === 'hi' ? 'पैकेज का नाम दर्ज करें' : 'Enter package name'}
                   className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"
                 />
               </div>
@@ -625,6 +631,7 @@ For confirmation or live walkthrough, please reply or call:
                   type="number"
                   value={qRate}
                   onChange={(e) => setQRate(e.target.value)}
+                  placeholder="0"
                   className="w-full px-3 py-2 text-sm font-mono border border-slate-300 rounded-xl"
                 />
               </div>
@@ -636,7 +643,7 @@ For confirmation or live walkthrough, please reply or call:
                   type="text"
                   value={qDeliveryTime}
                   onChange={(e) => setQDeliveryTime(e.target.value)}
-                  placeholder="3–5 Days"
+                  placeholder={lang === 'hi' ? 'डिलीवरी समय लिखें' : 'Enter delivery time'}
                   className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"
                 />
               </div>
@@ -650,6 +657,7 @@ For confirmation or live walkthrough, please reply or call:
                 rows={2}
                 value={qNotes}
                 onChange={(e) => setQNotes(e.target.value)}
+                placeholder={lang === 'hi' ? 'फीचर्स या शर्तें लिखें' : 'Enter included features or terms'}
                 className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"
               />
             </div>
@@ -765,37 +773,45 @@ For confirmation or live walkthrough, please reply or call:
           </form>
 
           <div className="divide-y divide-slate-100">
-            {transactions.map((tx) => (
-              <div key={tx.id} className="py-3 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#0B1B36] truncate">{tx.partyName}</p>
-                  <p className="text-xs text-slate-500">
-                    {tx.receiptNo} · {tx.purpose} · {tx.mode}
-                  </p>
+            {transactions.length === 0 ? (
+              <p className="py-6 text-center text-xs text-slate-500">
+                {lang === 'hi'
+                  ? 'अभी कोई एंट्री नहीं है। ऊपर फॉर्म से पहली एंट्री जोड़ें।'
+                  : 'No entries yet. Use the form above to add your first entry.'}
+              </p>
+            ) : (
+              transactions.map((tx) => (
+                <div key={tx.id} className="py-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#0B1B36] truncate">{tx.partyName}</p>
+                    <p className="text-xs text-slate-500">
+                      {tx.receiptNo} · {tx.purpose} · {tx.mode}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="font-mono text-sm font-bold text-[#0B1B36] tabular-nums">
+                      {tx.type === 'income' ? '+' : '-'}₹{tx.amount.toLocaleString('en-IN')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleStartEditTx(tx)}
+                      aria-label="Edit entry"
+                      className="p-2 text-slate-500 hover:text-[#0B1B36] cursor-pointer"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteTransaction(tx.id)}
+                      aria-label="Delete entry"
+                      className="p-2 text-slate-400 hover:text-red-600 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="font-mono text-sm font-bold text-[#0B1B36] tabular-nums">
-                    {tx.type === 'income' ? '+' : '-'}₹{tx.amount.toLocaleString('en-IN')}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleStartEditTx(tx)}
-                    aria-label="Edit entry"
-                    className="p-2 text-slate-500 hover:text-[#0B1B36] cursor-pointer"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteTransaction(tx.id)}
-                    aria-label="Delete entry"
-                    className="p-2 text-slate-400 hover:text-red-600 cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       )}
@@ -859,24 +875,32 @@ For confirmation or live walkthrough, please reply or call:
           </form>
 
           <div className="divide-y divide-slate-100">
-            {members.map((m) => (
-              <div key={m.id} className="py-3 flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-[#0B1B36]">{m.name}</p>
-                  <p className="text-xs text-slate-500">
-                    {m.role} · {m.village} · {m.phone}
-                  </p>
+            {members.length === 0 ? (
+              <p className="py-6 text-center text-xs text-slate-500">
+                {lang === 'hi'
+                  ? 'अभी कोई सदस्य नहीं है। ऊपर फॉर्म से पहला सदस्य जोड़ें।'
+                  : 'No members yet. Use the form above to add your first member.'}
+              </p>
+            ) : (
+              members.map((m) => (
+                <div key={m.id} className="py-3 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-[#0B1B36]">{m.name}</p>
+                    <p className="text-xs text-slate-500">
+                      {m.role} · {m.village} · {m.phone}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteMember(m.id)}
+                    aria-label="Delete member"
+                    className="p-2 text-slate-400 hover:text-red-600 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onDeleteMember(m.id)}
-                  aria-label="Delete member"
-                  className="p-2 text-slate-400 hover:text-red-600 cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       )}

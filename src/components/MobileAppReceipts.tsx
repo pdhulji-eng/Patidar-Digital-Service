@@ -47,11 +47,29 @@ export function MobileAppReceipts({
   const orgTitle = lang === 'hi' ? template.orgNameHi : template.orgName;
   const orgLocation = lang === 'hi' ? template.locationHi : template.location;
 
-  const whatsappMessage = `${orgTitle} (${orgLocation})\n${
-    makerStyle === 'banner' ? '🙏 हार्दिक आभार / Gratitude' : '🧾 डिजिटल रसीद / Digital Receipt'
-  }\nReceipt No: ${bannerReceiptNo}\nName: ${bannerDonor} (${bannerVillage})\nAmount: ₹${Number(
-    bannerAmount || 0
-  ).toLocaleString('en-IN')}\nPurpose: ${bannerPurpose}\n\n${bannerNote}\n— www.patidardigitalsolution.com`;
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const donorLabel = bannerDonor.trim() || (lang === 'hi' ? 'सम्माननीय सहयोगी' : 'Valued Supporter');
+  const subtitleParts = [bannerVillage.trim(), bannerPurpose.trim()].filter(Boolean).join('  ·  ');
+  const orgHeaderLine = orgLocation ? `${orgTitle} (${orgLocation})` : orgTitle;
+  const receiptSubtitle = orgLocation
+    ? `${orgLocation}  ·  Official Digital Receipt`
+    : 'Official Digital Receipt';
+  const donorWithVillage = bannerVillage.trim()
+    ? `${bannerDonor.trim() || (lang === 'hi' ? 'सम्माननीय सहयोगी' : 'Valued Supporter')} (${bannerVillage.trim()})`
+    : bannerDonor.trim() || (lang === 'hi' ? 'सम्माननीय सहयोगी' : 'Valued Supporter');
+
+  const whatsappMessage = [
+    orgHeaderLine,
+    makerStyle === 'banner' ? '🙏 हार्दिक आभार / Gratitude' : '🧾 डिजिटल रसीद / Digital Receipt',
+    bannerReceiptNo.trim() ? `Receipt No: ${bannerReceiptNo.trim()}` : '',
+    bannerDonor.trim() ? `Name: ${donorWithVillage}` : '',
+    `Amount: ₹${Number(bannerAmount || 0).toLocaleString('en-IN')}`,
+    bannerPurpose.trim() ? `Purpose: ${bannerPurpose.trim()}` : '',
+    bannerNote.trim() ? `\n${bannerNote.trim()}` : '',
+    '— www.patidardigitalsolution.com',
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   const handleCopyWhatsApp = async () => {
     try {
@@ -106,11 +124,13 @@ export function MobileAppReceipts({
 
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 42px sans-serif';
-      ctx.fillText(bannerDonor || 'Supporter', 540, 345);
+      ctx.fillText(donorLabel, 540, 345);
 
       ctx.fillStyle = '#CBD5E1';
       ctx.font = '24px sans-serif';
-      ctx.fillText(`${bannerVillage}  ·  ${bannerPurpose}`, 540, 395);
+      if (subtitleParts) {
+        ctx.fillText(subtitleParts, 540, 395);
+      }
 
       ctx.fillStyle = '#FBBF24';
       ctx.font = 'bold 56px monospace';
@@ -118,11 +138,19 @@ export function MobileAppReceipts({
 
       ctx.fillStyle = '#E2E8F0';
       ctx.font = '24px sans-serif';
-      ctx.fillText(bannerNote.slice(0, 74), 540, 585);
+      if (bannerNote.trim()) {
+        ctx.fillText(bannerNote.trim().slice(0, 74), 540, 585);
+      }
 
       ctx.fillStyle = '#94A3B8';
       ctx.font = '20px sans-serif';
-      ctx.fillText(`Receipt: ${bannerReceiptNo}  ·  Patidar Digital Solutions`, 540, 646);
+      ctx.fillText(
+        bannerReceiptNo.trim()
+          ? `Receipt: ${bannerReceiptNo.trim()}  ·  Patidar Digital Solutions`
+          : 'Patidar Digital Solutions',
+        540,
+        646
+      );
     } else {
       ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, 1080, 720);
@@ -137,22 +165,22 @@ export function MobileAppReceipts({
 
       ctx.fillStyle = '#FBBF24';
       ctx.font = '22px sans-serif';
-      ctx.fillText(`${orgLocation}  ·  Official Digital Receipt`, 64, 112);
+      ctx.fillText(receiptSubtitle, 64, 112);
 
       ctx.fillStyle = '#0F172A';
       ctx.font = 'bold 28px monospace';
-      ctx.fillText(`Receipt No: ${bannerReceiptNo}`, 64, 220);
+      ctx.fillText(`Receipt No: ${bannerReceiptNo.trim() || '—'}`, 64, 220);
 
       ctx.font = '28px sans-serif';
       ctx.fillStyle = '#475569';
       ctx.fillText('Received with thanks from:', 64, 290);
       ctx.fillStyle = '#0B1B36';
       ctx.font = 'bold 38px sans-serif';
-      ctx.fillText(`${bannerDonor} (${bannerVillage})`, 64, 342);
+      ctx.fillText(donorWithVillage, 64, 342);
 
       ctx.fillStyle = '#475569';
       ctx.font = '28px sans-serif';
-      ctx.fillText(`Purpose: ${bannerPurpose}`, 64, 412);
+      ctx.fillText(`Purpose: ${bannerPurpose.trim() || '—'}`, 64, 412);
 
       ctx.fillStyle = '#F8FAFC';
       ctx.fillRect(64, 456, 952, 120);
@@ -218,6 +246,7 @@ export function MobileAppReceipts({
               type="text"
               value={bannerDonor}
               onChange={(e) => setBannerDonor(e.target.value)}
+              placeholder={lang === 'hi' ? 'नाम दर्ज करें' : 'Enter name'}
               className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-[#EA580C]"
             />
           </div>
@@ -231,6 +260,7 @@ export function MobileAppReceipts({
                 type="text"
                 value={bannerVillage}
                 onChange={(e) => setBannerVillage(e.target.value)}
+                placeholder={lang === 'hi' ? 'गांव / शहर' : 'Village / City'}
                 className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-[#EA580C]"
               />
             </div>
@@ -242,6 +272,7 @@ export function MobileAppReceipts({
                 type="number"
                 value={bannerAmount}
                 onChange={(e) => setBannerAmount(e.target.value)}
+                placeholder="0"
                 className="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-300 rounded-xl focus:outline-none focus:border-[#EA580C]"
               />
             </div>
@@ -256,6 +287,7 @@ export function MobileAppReceipts({
                 type="text"
                 value={bannerPurpose}
                 onChange={(e) => setBannerPurpose(e.target.value)}
+                placeholder={lang === 'hi' ? 'उद्देश्य' : 'Purpose'}
                 className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-[#EA580C]"
               />
             </div>
@@ -267,6 +299,7 @@ export function MobileAppReceipts({
                 type="text"
                 value={bannerReceiptNo}
                 onChange={(e) => setBannerReceiptNo(e.target.value)}
+                placeholder={lang === 'hi' ? 'रसीद नं.' : 'Receipt No.'}
                 className="w-full px-3.5 py-2.5 text-sm font-mono border border-slate-300 rounded-xl focus:outline-none focus:border-[#EA580C]"
               />
             </div>
@@ -280,6 +313,7 @@ export function MobileAppReceipts({
               rows={2}
               value={bannerNote}
               onChange={(e) => setBannerNote(e.target.value)}
+              placeholder={lang === 'hi' ? 'संदेश लिखें (वैकल्पिक)' : 'Enter message (optional)'}
               className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-[#EA580C]"
             />
           </div>
@@ -292,7 +326,7 @@ export function MobileAppReceipts({
           <div className="rounded-2xl bg-[#0B1B36] p-6 sm:p-8 text-white border-2 border-[#EA580C] text-center">
             <div className="bg-gradient-to-r from-[#EA580C] to-[#D97706] rounded-xl py-2.5 px-4">
               <p className="font-display text-lg sm:text-xl font-bold">{orgTitle}</p>
-              <p className="text-xs text-amber-100">{orgLocation}</p>
+              {orgLocation && <p className="text-xs text-amber-100">{orgLocation}</p>}
             </div>
 
             <p className="mt-5 font-display text-xl sm:text-2xl font-bold text-[#FBBF24]">
@@ -300,20 +334,22 @@ export function MobileAppReceipts({
             </p>
 
             <div className="mt-4 rounded-xl bg-[#13294E] border border-[#F59E0B]/40 p-5">
-              <p className="font-display text-2xl sm:text-3xl font-bold">
-                {bannerDonor || (lang === 'hi' ? 'सम्माननीय सहयोगी' : 'Valued Supporter')}
-              </p>
-              <p className="mt-1 text-sm text-slate-300">
-                {bannerVillage} · {bannerPurpose}
-              </p>
+              <p className="font-display text-2xl sm:text-3xl font-bold">{donorLabel}</p>
+              {subtitleParts && (
+                <p className="mt-1 text-sm text-slate-300">{subtitleParts}</p>
+              )}
               <p className="mt-3 font-mono text-3xl sm:text-4xl font-bold text-[#FBBF24] tabular-nums">
                 {formatRupees(Number(bannerAmount) || 0)}/-
               </p>
             </div>
 
-            <p className="mt-4 text-sm text-slate-200 max-w-lg mx-auto">{bannerNote}</p>
+            {bannerNote.trim() && (
+              <p className="mt-4 text-sm text-slate-200 max-w-lg mx-auto">{bannerNote.trim()}</p>
+            )}
             <p className="mt-4 pt-3 border-t border-white/10 text-xs text-slate-400 font-mono">
-              Receipt {bannerReceiptNo} · Patidar Digital Solutions
+              {bannerReceiptNo.trim()
+                ? `Receipt ${bannerReceiptNo.trim()} · Patidar Digital Solutions`
+                : 'Patidar Digital Solutions'}
             </p>
           </div>
         ) : (
@@ -321,13 +357,13 @@ export function MobileAppReceipts({
             <div className="bg-[#0B1B36] text-white px-5 py-4 flex items-center justify-between gap-4">
               <div>
                 <p className="font-display text-lg font-bold">{orgTitle}</p>
-                <p className="text-xs text-[#FBBF24]">{orgLocation}</p>
+                {orgLocation && <p className="text-xs text-[#FBBF24]">{orgLocation}</p>}
               </div>
               <div className="text-right">
                 <p className="text-xs text-slate-300">
                   {lang === 'hi' ? 'डिजिटल रसीद' : 'Digital Receipt'}
                 </p>
-                <p className="font-mono text-sm font-semibold">{bannerReceiptNo}</p>
+                <p className="font-mono text-sm font-semibold">{bannerReceiptNo.trim() || '—'}</p>
               </div>
             </div>
 
@@ -337,23 +373,29 @@ export function MobileAppReceipts({
                   <p className="text-xs text-slate-500">
                     {lang === 'hi' ? 'श्रीमान / संस्था का नाम' : 'Received From'}
                   </p>
-                  <p className="mt-0.5 font-semibold text-[#0B1B36]">{bannerDonor}</p>
+                  <p className="mt-0.5 font-semibold text-[#0B1B36]">
+                    {bannerDonor.trim() || '—'}
+                  </p>
                 </div>
                 <div>
                   <p className="text-xs text-slate-500">
                     {lang === 'hi' ? 'गांव / पता' : 'Village / Address'}
                   </p>
-                  <p className="mt-0.5 font-semibold text-[#0B1B36]">{bannerVillage}</p>
+                  <p className="mt-0.5 font-semibold text-[#0B1B36]">
+                    {bannerVillage.trim() || '—'}
+                  </p>
                 </div>
                 <div>
                   <p className="text-xs text-slate-500">
                     {lang === 'hi' ? 'सहयोग / बिल विवरण' : 'Purpose'}
                   </p>
-                  <p className="mt-0.5 font-medium text-slate-800">{bannerPurpose}</p>
+                  <p className="mt-0.5 font-medium text-slate-800">
+                    {bannerPurpose.trim() || '—'}
+                  </p>
                 </div>
                 <div>
                   <p className="text-xs text-slate-500">{lang === 'hi' ? 'दिनांक' : 'Date'}</p>
-                  <p className="mt-0.5 font-mono text-slate-800">2026-12-14</p>
+                  <p className="mt-0.5 font-mono text-slate-800">{todayIso}</p>
                 </div>
               </div>
 
@@ -366,7 +408,7 @@ export function MobileAppReceipts({
                 </span>
               </div>
 
-              <p className="text-xs text-slate-500">{bannerNote}</p>
+              {bannerNote.trim() && <p className="text-xs text-slate-500">{bannerNote.trim()}</p>}
             </div>
           </div>
         )}
